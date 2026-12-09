@@ -1,0 +1,6 @@
+{
+  "name": "NutriPlan AI",
+  "description": "Personalized AI-powered nutrition meal planner and health calculator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
