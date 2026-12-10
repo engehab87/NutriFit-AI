@@ -1,0 +1,27 @@
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /nutriplan/
+
+  # Never serve configuration or schema files
+  RewriteRule ^(schema\.sql|config\.local\.php)$ - [F,L]
+
+  # API routes -> PHP endpoints
+  RewriteRule ^api/payments/status/([0-9]+)/?$ api/payments-status.php?user_id=$1 [L,QSA]
+  RewriteRule ^api/payments/submit/?$ api/payments-submit.php [L,QSA]
+  RewriteRule ^api/admin/([a-z-]+)/?$ api/admin-$1.php [L,QSA]
+  RewriteRule ^api/([a-z-]+)/?$ api/$1.php [L,QSA]
+
+  # Single page app fallback
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /nutriplan/index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
