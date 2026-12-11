@@ -22,15 +22,10 @@ if ($wantPay > 0) {
 }
 $payRow = $stmt->fetch();
 $paymentId = $payRow ? (int) $payRow['id'] : 0;
-$isSeat = $payRow && $payRow['plan'] === 'Coach seat';
 if ($paymentId > 0) {
     $db->prepare("UPDATE payments SET status = 'declined', note = ?, reviewed_at = ? WHERE id = ?")->execute([$note ?: null, $now, $paymentId]);
 }
 
-if ($isSeat) {
-    $db->prepare("UPDATE coach_clients SET status = 'removed' WHERE payment_id = ? AND status = 'pending_seat'")->execute([$paymentId]);
-    np_json(['success' => true, 'message' => 'Coach seat declined.']);
-}
 $db->prepare("UPDATE profiles SET payment_status = 'none', updated_at = ? WHERE user_id = ?")->execute([$now, $userId]);
 
 np_json(['success' => true, 'message' => 'Payment declined.']);
