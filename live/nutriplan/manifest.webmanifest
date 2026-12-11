@@ -1,0 +1,12 @@
+{
+  "name": "nutriplaneg",
+  "short_name": "nutriplaneg",
+  "description": "Personalized meal plans, calorie and water tracking.",
+  "start_url": "/nutriplan/",
+  "scope": "/nutriplan/",
+  "display": "standalone",
+  "background_color": "#eef6f0",
+  "theme_color": "#eef6f0",
+  "lang": "ar",
+  "dir": "rtl"
+}

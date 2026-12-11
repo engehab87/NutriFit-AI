@@ -26,10 +26,10 @@ $html = '<div style="font-family:system-ui,Segoe UI,Roboto,sans-serif;max-width:
     . '<p style="margin:0 0 14px;color:#334155">You have logged <strong>' . number_format($intakeL, 2) . ' L</strong> of a '
     . number_format($targetL, 1) . ' L target (' . $pct . '%).</p>'
     . '<p style="margin:0;color:#0f766e;font-weight:700">Grab a glass of water and log it in your dashboard.</p>'
-    . '<p style="margin:18px 0 0;font-size:12px;color:#94a3b8">Sent by NutriPlan AI</p>'
+    . '<p style="margin:18px 0 0;font-size:12px;color:#94a3b8">Sent by nutriplaneg AI</p>'
     . '</div>';
 
-$headers = "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\nFrom: NutriPlan AI <no-reply@" . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ">\r\n";
+$headers = "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\nFrom: nutriplaneg AI <no-reply@" . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ">\r\n";
 $sent = false;
 if (function_exists('mail')) {
     $sent = @mail($email, $subject, $html, $headers);

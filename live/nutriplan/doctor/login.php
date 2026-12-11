@@ -31,14 +31,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دخول الأطباء · NutriPlan</title>
+<title>دخول الأطباء · nutriplaneg</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= d_h(d_url('assets/doctor.css')) ?>">
 </head>
 <body>
 <div class="auth">
-  <a class="brand" href="/nutriplan/"><span class="brand-dot"></span> NutriPlan <span class="brand-tag">طبيب</span></a>
+  <a class="brand" href="/nutriplan/"><span class="brand-dot"></span> nutriplaneg <span class="brand-tag">طبيب</span></a>
   <div class="card">
     <h1>دخول الأطباء</h1>
     <p class="lead">ادخل بحساب الطبيب بتاعك عشان تشوف مرضاك وملفاتهم الطبية.</p>

@@ -45,14 +45,14 @@ $per = np_doctor_patient_price();
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حساب طبيب · NutriPlan</title>
+<title>حساب طبيب · nutriplaneg</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= d_h(d_url('assets/doctor.css')) ?>">
 </head>
 <body>
 <div class="auth" style="max-width:620px">
-  <a class="brand" href="/nutriplan/"><span class="brand-dot"></span> NutriPlan <span class="brand-tag">طبيب</span></a>
+  <a class="brand" href="/nutriplan/"><span class="brand-dot"></span> nutriplaneg <span class="brand-tag">طبيب</span></a>
   <div class="card">
     <h1>حساب طبيب</h1>
     <p class="lead">تدير مرضاك بنفسك، وتضيف لكل مريض ملف طبي وزيارات، وتراجع خطته قبل ما تتفعّل.</p>

@@ -107,7 +107,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 'gemini_api_key' => $gemini,
                 'gemini_model' => $model,
             ];
-            $php = "<?php\n// NutriPlan AI server configuration. Do not commit this file.\nreturn "
+            $php = "<?php\n// nutriplaneg AI server configuration. Do not commit this file.\nreturn "
                  . var_export($config, true) . ";\n";
 
             $written = null;
@@ -136,7 +136,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NutriPlan AI - installer</title>
+<title>nutriplaneg AI - installer</title>
 <style>
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0f14;color:#e6edf3;margin:0}
   .wrap{max-width:600px;margin:56px auto;padding:0 20px}
@@ -158,7 +158,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
   <ul><?php foreach ($log as $line) { echo '<li>' . h($line) . '</li>'; } ?></ul>
   <p>Open the app, create the first account, and that account becomes the admin.</p>
 <?php else: ?>
-  <h1>NutriPlan AI - installer</h1>
+  <h1>nutriplaneg AI - installer</h1>
   <p>Writes the configuration file and imports the database schema. This runs once.</p>
   <?php if ($error !== ''): ?><div class="err"><?php echo h($error); ?></div><?php endif; ?>
   <form method="post">

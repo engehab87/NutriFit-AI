@@ -107,7 +107,7 @@ if ($isPost) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NutriPlan AI - one-time setup</title>
+<title>nutriplaneg AI - one-time setup</title>
 <style>
   body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0b0f14; color:#e6edf3; margin:0; }
   .wrap { max-width:560px; margin:64px auto; padding:0 20px; }
@@ -129,7 +129,7 @@ if ($isPost) {
   <div class="ok">The Gemini key is stored on the server and this page is now closed for good.</div>
   <p>Open the app and generate a meal plan to confirm it comes back with AI-written content.</p>
 <?php else: ?>
-  <h1>NutriPlan AI - one-time setup</h1>
+  <h1>nutriplaneg AI - one-time setup</h1>
   <p>This page writes the Gemini API key into the server configuration file. It works once: after a key exists it refuses to do anything.</p>
   <?php if ($error !== ''): ?><div class="err"><?= htmlspecialchars($error, ENT_QUOTES) ?></div><?php endif; ?>
   <form method="post" autocomplete="off">

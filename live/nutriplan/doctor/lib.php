@@ -1,5 +1,5 @@
 <?php
-// NutriPlan - doctor area bootstrap and shared helpers.
+// nutriplaneg - doctor area bootstrap and shared helpers.
 declare(strict_types=1);
 require dirname(__DIR__) . '/api/db.php';
 
@@ -325,7 +325,7 @@ function d_layout(string $title, array $doctor, array $billing, string $active, 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= d_h($title) ?> · NutriPlan</title>
+<title><?= d_h($title) ?> · nutriplaneg</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -334,7 +334,7 @@ function d_layout(string $title, array $doctor, array $billing, string $active, 
 <body>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="<?= d_h(d_url()) ?>"><span class="brand-dot"></span> NutriPlan <span class="brand-tag">طبيب</span></a>
+    <a class="brand" href="<?= d_h(d_url()) ?>"><span class="brand-dot"></span> nutriplaneg <span class="brand-tag">طبيب</span></a>
     <nav class="nav">
       <a class="<?= $active === 'patients' ? 'on' : '' ?>" href="<?= d_h(d_url()) ?>">مرضاي</a>
       <a class="<?= $active === 'billing' ? 'on' : '' ?>" href="<?= d_h(d_url('billing.php')) ?>">الفاتورة</a>
@@ -358,7 +358,7 @@ function d_layout(string $title, array $doctor, array $billing, string $active, 
 <?php if ($flash): ?><div class="flash"><?= d_h($flash) ?></div><?php endif; ?>
 <?= $body ?>
 </main>
-<footer class="wrap foot">NutriPlan · حساب طبيب — <?= d_h($name) ?></footer>
+<footer class="wrap foot">nutriplaneg · حساب طبيب — <?= d_h($name) ?></footer>
 <script src="<?= d_h(d_url('assets/doctor.js')) ?>"></script>
 </body>
 </html><?php
