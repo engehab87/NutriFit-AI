@@ -38,7 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 </head>
 <body>
 <div class="auth">
-  <a class="brand" href="/nutriplan/"><span class="brand-dot"></span> nutriplaneg <span class="brand-tag">طبيب</span></a>
+  <a class="brand" href="/nutriplan/"><img class="brand-lockup" src="/nutriplan/assets/logo-arabic.svg" alt="nutriplaneg" style="height:64px;width:auto;display:block"> <span class="brand-tag">طبيب</span></a>
   <div class="card">
     <h1>دخول الأطباء</h1>
     <p class="lead">ادخل بحساب الطبيب بتاعك عشان تشوف مرضاك وملفاتهم الطبية.</p>

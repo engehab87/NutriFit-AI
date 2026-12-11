@@ -52,7 +52,7 @@ $per = np_doctor_patient_price();
 </head>
 <body>
 <div class="auth" style="max-width:620px">
-  <a class="brand" href="/nutriplan/"><span class="brand-dot"></span> nutriplaneg <span class="brand-tag">طبيب</span></a>
+  <a class="brand" href="/nutriplan/"><img class="brand-lockup" src="/nutriplan/assets/logo-arabic.svg" alt="nutriplaneg" style="height:64px;width:auto;display:block"> <span class="brand-tag">طبيب</span></a>
   <div class="card">
     <h1>حساب طبيب</h1>
     <p class="lead">تدير مرضاك بنفسك، وتضيف لكل مريض ملف طبي وزيارات، وتراجع خطته قبل ما تتفعّل.</p>

@@ -334,7 +334,7 @@ function d_layout(string $title, array $doctor, array $billing, string $active, 
 <body>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="<?= d_h(d_url()) ?>"><span class="brand-dot"></span> nutriplaneg <span class="brand-tag">طبيب</span></a>
+    <a class="brand" href="<?= d_h(d_url()) ?>"><img class="brand-lockup" src="/nutriplan/assets/logo-horizontal.svg" alt="nutriplaneg" style="height:26px;width:auto;display:block"> <span class="brand-tag">طبيب</span></a>
     <nav class="nav">
       <a class="<?= $active === 'patients' ? 'on' : '' ?>" href="<?= d_h(d_url()) ?>">مرضاي</a>
       <a class="<?= $active === 'billing' ? 'on' : '' ?>" href="<?= d_h(d_url('billing.php')) ?>">الفاتورة</a>
