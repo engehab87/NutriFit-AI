@@ -1,6 +1,8 @@
 <?php
 require __DIR__ . '/db.php';
 $coach = np_require_coach();
+$npGate = np_coach_billing($coach);
+if (empty($npGate['active'])) { np_fail('Your subscription has ended. Renew it from the billing page to open your clients again.', 402); } // np_gate_lapsed
 $db = np_db();
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
