@@ -21,8 +21,7 @@ if ($wantPay > 0) {
 }
 $payRow = $stmt->fetch();
 $paymentId = $payRow ? (int) $payRow['id'] : 0;
-$isSeat = $payRow && $payRow['plan'] === 'Coach seat';
-$isMonthly = $payRow && in_array($payRow['plan'], ['Coach monthly', 'Doctor monthly'], true);
+$isMonthly = $payRow && in_array($payRow['plan'], ['Coach monthly', 'Doctor monthly', 'Individual Plan'], true);
 if ($paymentId > 0) {
     $db->prepare("UPDATE payments SET status = 'approved', reviewed_at = ? WHERE id = ?")->execute([$now, $paymentId]);
 }
@@ -41,10 +40,6 @@ if ($isMonthly) {
     np_json(['success' => true, 'message' => 'Subscription renewed until ' . $end, 'paidUntil' => $end]);
 }
 
-if ($isSeat) {
-    $db->prepare("UPDATE coach_clients SET status = 'active' WHERE payment_id = ? AND status = 'pending_seat'")->execute([$paymentId]);
-    np_json(['success' => true, 'message' => 'Coach seat approved.']);
-}
 np_ensure_profile($userId);
 $db->prepare("UPDATE profiles SET payment_status = 'approved', trial_expired = 0, updated_at = ? WHERE user_id = ?")->execute([$now, $userId]);
 
