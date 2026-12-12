@@ -74,3 +74,19 @@ INSERT INTO settings (k, v) VALUES ('instapay_mobile', '')
   ON DUPLICATE KEY UPDATE v = v;
 INSERT INTO settings (k, v) VALUES ('instapay_account_name', 'NutriPlan AI')
   ON DUPLICATE KEY UPDATE v = v;
+
+-- Doctor plan pricing requests (public "contact us for special pricing" form)
+CREATE TABLE IF NOT EXISTS doctor_contact_requests (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  clinic VARCHAR(160) NOT NULL DEFAULT '',
+  phone VARCHAR(40) NOT NULL DEFAULT '',
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  message TEXT NULL,
+  lang VARCHAR(5) NOT NULL DEFAULT 'ar',
+  mailed TINYINT(1) NOT NULL DEFAULT 0,
+  mail_note VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
