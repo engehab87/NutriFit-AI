@@ -112,6 +112,7 @@
       refresh(true);
     }).catch(function(){ setTimeout(boot,4000); });
   }
+  document.addEventListener('np:billing-change', function(){ refresh(true); });
   setInterval(function(){ if(skip) return; refresh(false); render(); gate(); hideCard(); }, 1200);
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',boot); } else { boot(); }
 })();
