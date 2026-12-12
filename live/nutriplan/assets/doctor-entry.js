@@ -1,5 +1,6 @@
 (function () {
   var DOC = '/nutriplan/doctor/';
+  var CONTACT = '/nutriplan/doctor/contact.php';
 
   // A signed-in doctor always lands in the doctor area.
   try {
@@ -37,22 +38,63 @@
 
   var STETH = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"></path><circle cx="20" cy="10" r="2"></circle></svg>';
 
+  // Doctor plan has no published price: the card shows the contact line and the
+  // contact action opens the pricing-request form. No phone number is shown.
+  var T = {
+    ar: {
+      title: 'طبيب',
+      line: 'تواصل معنا لأسعار خاصة',
+      desc: 'للأطباء: ملف طبي لكل مريض فيه التحاليل والقياسات والملاحظات، وزيارات بمواعيد، ومراجعة الخطة قبل ما تتفعّل. المريض لا يحتاج حسابًا.',
+      contact: 'تواصل معنا',
+      signup: 'أو ابدأ كطبيب',
+      pickDesc: 'إدارة مرضاك وملف طبي لكل مريض. تواصل معنا لأسعار خاصة.'
+    },
+    en: {
+      title: 'Doctor',
+      line: 'Contact us for special pricing',
+      desc: 'For doctors: a medical file for every patient with labs, measurements and notes, scheduled visits, and plan review before it goes live. Patients need no account.',
+      contact: 'Contact us',
+      signup: 'or start as a doctor',
+      pickDesc: 'Manage your patients with a medical file for each one. Contact us for special pricing.'
+    }
+  };
+
+  function lang() {
+    var root = document.querySelector('.np-page');
+    var dir = root ? root.getAttribute('dir') : (document.documentElement.getAttribute('dir') || '');
+    if (dir === 'ltr') { return 'en'; }
+    if (dir === 'rtl') { return 'ar'; }
+    // Pages without a dir (the signup card, for one): use the language switch, then the page text.
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || '').trim();
+      if (t === 'English') { return 'ar'; }
+      if (t === '\u0627\u0644\u0639\u0631\u0628\u064a\u0629') { return 'en'; }
+    }
+    var sample = (document.body.innerText || '').slice(0, 400);
+    return /[\u0600-\u06FF]/.test(sample) ? 'ar' : 'en';
+  }
+
   // Same markup as the coach plan card, so it sits in the row as a peer.
-  function cardHTML() {
-    return '<div class="np-card flex flex-col p-8" data-np-doc="card">'
+  function cardHTML(l) {
+    var t = T[l];
+    var arrow = ARROW.replace('rotate-180', l === 'ar' ? 'rotate-180' : '');
+    return '<div class="np-card flex flex-col p-8" data-np-doc="card" data-np-lang="' + l + '">'
       + '<div class="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">' + STETH + '</div>'
-      + '<h3 class="text-2xl font-bold">طبيب</h3>'
-      + '<p class="mt-1 text-lg font-semibold text-emerald-600">500 جنيه / شهر + 150 جنيه لكل مريض</p>'
-      + '<p class="mt-3 flex-1 text-[15px] leading-7 text-slate-500">للأطباء: ملف طبي لكل مريض فيه التحاليل والقياسات والملاحظات، وزيارات بمواعيد، ومراجعة الخطة قبل ما تتفعّل. المريض لا يحتاج حسابًا.</p>'
-      + '<a href="' + DOC + 'signup.php" class="mt-8 inline-flex items-center gap-2 self-start rounded-full border border-emerald-500 px-6 py-3 font-semibold text-emerald-600 hover:bg-emerald-50">ابدأ كطبيب' + ARROW + '</a>'
+      + '<h3 class="text-2xl font-bold">' + t.title + '</h3>'
+      + '<p class="mt-1 text-lg font-semibold text-emerald-600">' + t.line + '</p>'
+      + '<p class="mt-3 flex-1 text-[15px] leading-7 text-slate-500">' + t.desc + '</p>'
+      + '<a href="' + CONTACT + '" class="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-emerald-500 px-6 py-3 font-semibold text-white hover:bg-emerald-600">' + t.contact + arrow + '</a>'
+      + '<a href="' + DOC + 'signup.php" class="mt-3 inline-flex items-center gap-1 self-start text-sm font-semibold text-emerald-600 hover:text-emerald-700">' + t.signup + '</a>'
       + '</div>';
   }
 
   // Third option in the signup plan picker, styled like its two buttons.
-  function pickHTML() {
-    return '<a href="' + DOC + 'signup.php" data-np-doc="pick" class="rounded-2xl border p-4 text-start transition-all border-slate-200 bg-white hover:border-emerald-300">'
-      + '<span class="block text-sm font-bold text-slate-900">طبيب</span>'
-      + '<span class="block text-xs text-slate-500 mt-1">إدارة مرضاك وملف طبي لكل مريض. 500 جنيه شهريًا، و150 جنيه لكل مريض</span>'
+  function pickHTML(l) {
+    var t = T[l];
+    return '<a href="' + DOC + 'signup.php" data-np-doc="pick" data-np-lang="' + l + '" class="rounded-2xl border p-4 text-start transition-all border-slate-200 bg-white hover:border-emerald-300">'
+      + '<span class="block text-sm font-bold text-slate-900">' + t.title + '</span>'
+      + '<span class="block text-xs text-slate-500 mt-1">' + t.pickDesc + '</span>'
       + '</a>';
   }
 
@@ -73,33 +115,61 @@
   }
 
   // The two plan cards on the landing page: div.np-card siblings inside one grid.
-  function injectCard() {
-    if (document.querySelector('[data-np-doc="card"]')) { return; }
+  // A grid counts when it is the two-card row, or when it already holds our card.
+  function findCardGrid(l) {
+    var ar = (l === 'ar');
     var grids = document.querySelectorAll('div.grid');
     for (var i = 0; i < grids.length; i++) {
       var g = grids[i];
+      if (g.querySelector(':scope > [data-np-doc="card"]')) { return g; }
       if (g.children.length !== 2 || !hasCardChild(g)) { continue; }
       var txt = g.textContent || '';
-      if (txt.indexOf('فردي') === -1 || txt.indexOf('مدرب') === -1) { continue; }
-      g.insertAdjacentHTML('beforeend', cardHTML());
-      g.classList.add('np-doc3', 'np-doc3-card');
-      return;
+      var match = ar
+        ? (txt.indexOf('فردي') !== -1 && txt.indexOf('مدرب') !== -1)
+        : (txt.indexOf('Individual') !== -1 && txt.indexOf('Coach') !== -1);
+      if (match) { return g; }
     }
+    return null;
+  }
+
+  function injectCard(l) {
+    var g = findCardGrid(l);
+    if (!g) { return; }
+    var el = g.querySelector(':scope > [data-np-doc="card"]');
+    if (el) {
+      if (el.getAttribute('data-np-lang') === l) { return; }
+      el.parentNode.removeChild(el);
+    }
+    g.insertAdjacentHTML('beforeend', cardHTML(l));
+    g.classList.add('np-doc3', 'np-doc3-card');
   }
 
   // The account-type picker on the signup page: two option BUTTONS inside one grid.
-  function injectPick() {
-    if (document.querySelector('[data-np-doc="pick"]')) { return; }
+  function findPickGrid(l) {
+    var ar = (l === 'ar');
+    var first = ar ? 'فردي' : 'Individual';
+    var second = ar ? 'مدرب' : 'Coach';
     var grids = document.querySelectorAll('div.grid');
     for (var i = 0; i < grids.length; i++) {
       var g = grids[i];
+      if (g.querySelector(':scope > [data-np-doc="pick"]')) { return g; }
       if (g.children.length !== 2 || !hasButtonChild(g)) { continue; }
       var a = g.children[0], b = g.children[1];
-      if (!((starts(a, 'فردي') && starts(b, 'مدرب')) || (starts(b, 'فردي') && starts(a, 'مدرب')))) { continue; }
-      g.insertAdjacentHTML('beforeend', pickHTML());
-      g.classList.add('np-doc3', 'np-doc3-pick');
-      return;
+      if ((starts(a, first) && starts(b, second)) || (starts(b, first) && starts(a, second))) { return g; }
     }
+    return null;
+  }
+
+  function injectPick(l) {
+    var g = findPickGrid(l);
+    if (!g) { return; }
+    var el = g.querySelector(':scope > [data-np-doc="pick"]');
+    if (el) {
+      if (el.getAttribute('data-np-lang') === l) { return; }
+      el.parentNode.removeChild(el);
+    }
+    g.insertAdjacentHTML('beforeend', pickHTML(l));
+    g.classList.add('np-doc3', 'np-doc3-pick');
   }
 
   function style() {
@@ -114,7 +184,11 @@
   }
 
   function inject() {
-    try { injectCard(); injectPick(); } catch (e) {}
+    try {
+      var l = lang();
+      injectCard(l);
+      injectPick(l);
+    } catch (e) {}
   }
 
   var timer = null;
