@@ -1,11 +1,9 @@
 /* nutriplaneg - promo / trial code entry.
-   Adds a code field to the signup form and to the payment screen, and applies the code
-   through /nutriplan/api/promo-redeem.php. Nothing here changes prices or plans. */
+   Shows the signup confirmation and adds code entry to the payment screen. */
 (function () {
   var REDEEM = '/nutriplan/api/promo-redeem.php';
   var ME = '/nutriplan/api/me.php';
-  var PENDING = 'np_promo_pending';
-  var meUser = null, meChecked = 0, pollTimer = null, pollCount = 0, host = null, busy = false, hidden = false;
+  var meUser = null, meChecked = 0, host = null, busy = false, hidden = false;
 
   function isAr() {
     var l = (document.documentElement.lang || '').toLowerCase();
@@ -13,9 +11,6 @@
     return (document.documentElement.dir || '').toLowerCase() === 'rtl';
   }
   function T(ar, en) { return isAr() ? ar : en; }
-
-  function pending() { try { return localStorage.getItem(PENDING) || ''; } catch (e) { return ''; } }
-  function setPending(v) { try { if (v) localStorage.setItem(PENDING, v); else localStorage.removeItem(PENDING); } catch (e) {} }
 
   function toast(msg, ok) {
     var t = document.getElementById('np-promo-toast');
@@ -59,89 +54,13 @@
     });
   }
 
-  /* ---------- signup field ---------- */
-  function signupForm() {
-    var forms = document.querySelectorAll('form');
-    for (var i = 0; i < forms.length; i++) {
-      var f = forms[i];
-      // the signup form has a name field too; the login form (email + password) must not get one
-      if (f.querySelector('input[type=password]') && f.querySelector('input[type=email]') && f.querySelector('input[type=text]')) return f;
-    }
-    return null;
-  }
-
-  function injectSignup() {
-    var form = signupForm();
-    if (!form) return;
-    if (form.querySelector('#np-promo-signup')) return;
-    var btn = null;
-    var kids = form.querySelectorAll('button');
-    for (var i = 0; i < kids.length; i++) { if (kids[i].type === 'submit' || (kids[i].textContent || '').trim()) { btn = kids[i]; } }
-    var box = document.createElement('div');
-    box.id = 'np-promo-signup';
-    box.style.cssText = 'margin-top:2px';
-    box.innerHTML =
-      '<label style="display:block;font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8;margin-bottom:6px">' +
-      T('كود الدعوة (اختياري)', 'PROMO CODE (OPTIONAL)') + '</label>' +
-      '<input id="np-promo-signup-input" type="text" dir="ltr" autocomplete="off" maxlength="40" placeholder="PROMO CODE" ' +
-      'style="width:100%;box-sizing:border-box;padding:10px 14px;font-size:12px;font-weight:700;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a">' +
-      '<div id="np-promo-signup-msg" style="font-size:11px;line-height:1.6;margin-top:6px;color:#64748b">' +
-      T('لو معاك كود، فترتك التجريبية بتبقى بعدد أيام الكود بدل 3 أيام.', 'If you have a code, your free trial runs for the code\'s days instead of 3.') + '</div>';
-    if (btn && btn.parentNode === form) { form.insertBefore(box, btn); } else { form.appendChild(box); }
-    form.addEventListener('submit', function () {
-      var inp = document.getElementById('np-promo-signup-input');
-      var code = inp ? String(inp.value || '').replace(/\s+/g, '').trim() : '';
-      if (code) { setPending(code); pollAfterSignup(); }
-    }, true);
-  }
-
-  function signupMsg(text, bad) {
-    var m = document.getElementById('np-promo-signup-msg');
-    if (!m) return;
-    m.textContent = text;
-    m.style.color = bad ? '#b3261e' : '#1c7a52';
-    m.style.fontWeight = '700';
-  }
-
-  /* After the account exists the session is live, so the code is applied to it. */
-  function pollAfterSignup() {
-    if (pollTimer) return;
-    pollCount = 0;
-    pollTimer = setInterval(function () {
-      pollCount++;
-      if (pollCount > 25) { clearInterval(pollTimer); pollTimer = null; return; }
-      fetch(ME, { credentials: 'include', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.user) {
-          clearInterval(pollTimer); pollTimer = null;
-          meUser = j.user; meChecked = Date.now();
-          var code = pending();
-          if (code) applyPending(code);
-        }
-      }).catch(function () {});
-    }, 1200);
-  }
-
-  function applyPending(code) {
-    redeem(code).then(function (res) {
-      if (res.ok) {
-        setPending('');
-        signupMsg(isAr() ? res.ar : res.en, false);
-        toast(isAr() ? res.ar : res.en, true);
-      } else {
-        if (res.permanent) setPending('');
-        signupMsg(isAr() ? res.ar : res.en, true);
-        toast(isAr() ? res.ar : res.en, false);
-      }
-    });
-  }
-
   /* ---------- payment screen ---------- */
   function paymentScreen() {
     var ins = document.querySelectorAll('input[type=file]');
     for (var i = 0; i < ins.length; i++) {
       var p = ins[i];
       for (var k = 0; k < 14 && p; k++) {
-        if ((p.innerText || '').indexOf('إنستاباي') >= 0) return true;
+        if (/إنستاباي|InstaPay/i.test(p.innerText || '')) return true;
         p = p.parentElement;
       }
     }
@@ -186,7 +105,8 @@
           msg.textContent = isAr() ? res.ar : res.en;
           msg.style.color = '#1c7a52'; msg.style.fontWeight = '700';
           toast(isAr() ? res.ar : res.en, true);
-          setTimeout(function () { location.reload(); }, 1800);
+          inp.value = '';
+          document.dispatchEvent(new Event('np:billing-change'));
         } else {
           msg.textContent = isAr() ? res.ar : res.en;
           msg.style.color = '#b3261e'; msg.style.fontWeight = '700';
@@ -214,14 +134,15 @@
   }
 
   function boot() {
-    injectSignup();
+    try { localStorage.removeItem('np_promo_pending'); } catch (e) {}
+    document.addEventListener('np:promo-applied', function (event) {
+      var days = Number(event.detail.days);
+      var date = String(event.detail.grantedUntil).slice(0, 10);
+      toast(T('تم تفعيل الكود: تجربة مجانية لمدة ' + days + ' يوم لحد ' + date + '.',
+        'Code applied: ' + days + '-day free trial through ' + date + '.'), true);
+    });
     refreshMe();
-    if (pending()) {
-      fetch(ME, { credentials: 'include', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.user && pending()) applyPending(pending());
-      }).catch(function () {});
-    }
-    setInterval(function () { injectSignup(); refreshMe(); tick(); }, 1500);
+    setInterval(function () { refreshMe(); tick(); }, 1500);
   }
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
