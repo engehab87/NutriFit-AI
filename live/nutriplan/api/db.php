@@ -110,7 +110,7 @@ function np_current_user(): ?array
     if (!$uid) {
         return null;
     }
-    $stmt = np_db()->prepare('SELECT id, email, name, role, account_type, created_at FROM users WHERE id = ?');
+    $stmt = np_db()->prepare('SELECT id, email, name, role, account_type, created_at, paid_until, trial_ends_at FROM users WHERE id = ?');
     $stmt->execute([$uid]);
     $row = $stmt->fetch();
     return $row ?: null;
@@ -123,6 +123,16 @@ function np_require_user(): array
         np_fail('Not signed in.', 401);
     }
     return $user;
+}
+
+// End of the free trial: the promo-code period when a code set one, else 3 days from signup.
+function np_trial_end(array $user): string
+{
+    $now = date('Y-m-d H:i:s');
+    if (!empty($user['trial_ends_at'])) {
+        return (string) $user['trial_ends_at'];
+    }
+    return date('Y-m-d H:i:s', strtotime((($user['created_at'] ?? '') ?: $now) . ' +3 days'));
 }
 
 function np_require_admin(): array
@@ -256,7 +266,7 @@ function np_coach_billing(array $coach): array
     $db = np_db();
     $id = (int) $coach['id'];
     $now = date('Y-m-d H:i:s');
-    $trialEnd = date('Y-m-d H:i:s', strtotime(($coach['created_at'] ?: $now) . ' +7 days'));
+    $trialEnd = np_trial_end($coach);
     $q = $db->prepare('SELECT paid_until FROM users WHERE id = ?');
     $q->execute([$id]);
     $paidUntil = $q->fetchColumn() ?: null;
@@ -344,7 +354,7 @@ function np_doctor_billing(array $doctor): array
     $db = np_db();
     $id = (int) $doctor['id'];
     $now = date('Y-m-d H:i:s');
-    $trialEnd = date('Y-m-d H:i:s', strtotime(($doctor['created_at'] ?: $now) . ' +7 days'));
+    $trialEnd = np_trial_end($doctor);
     $q = $db->prepare('SELECT paid_until FROM users WHERE id = ?');
     $q->execute([$id]);
     $paidUntil = $q->fetchColumn() ?: null;
