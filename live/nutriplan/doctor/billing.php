@@ -54,7 +54,7 @@ ob_start();
     <div>
       <div class="muted small">المطلوب للفترة <?= d_h(substr((string) $billing['nextPeriodStart'], 0, 10)) ?> → <?= d_h(substr((string) $billing['nextPeriodEnd'], 0, 10)) ?></div>
       <div class="money"><?= d_h(number_format((float) $billing['amountDue'], 0)) ?> ج.م</div>
-      <div class="small muted">اشتراك الطبيب <?= d_h(number_format((float) $billing['coachPrice'], 0)) ?> + <?= d_h(number_format((float) $billing['clientPrice'], 0)) ?> × <?= (int) $billing['clientCount'] ?> مريض</div>
+      <div class="small muted"><a href="/nutriplan/doctor/contact.php" style="color:#0f766e;font-weight:700">تواصل معنا لأسعار خاصة</a></div>
     </div>
     <div>
       <?php if (!empty($billing['paidUntil']) && $billing['paidUntil'] > date('Y-m-d H:i:s')): ?>
