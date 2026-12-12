@@ -2,6 +2,7 @@
 // nutriplaneg - doctor area bootstrap and shared helpers.
 declare(strict_types=1);
 require dirname(__DIR__) . '/api/db.php';
+require dirname(__DIR__) . '/api/promo-lib.php';
 
 function d_h($s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 function d_url(string $p = ''): string { return '/nutriplan/doctor/' . $p; }
