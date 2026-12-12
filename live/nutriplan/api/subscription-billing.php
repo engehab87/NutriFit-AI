@@ -36,6 +36,7 @@ function np_sub_state(array $user): array
         'clientCount' => (int) $count,
         'paidUntil' => $paidUntil,
         'trialEndsAt' => $trialEnd,
+        'trialEndsAtIso' => (new DateTimeImmutable($trialEnd))->format(DateTimeInterface::ATOM),
         'paidActive' => (bool) $paidActive,
         'trialActive' => (bool) $trialActive,
         'active' => (bool) ($paidActive || $trialActive),
