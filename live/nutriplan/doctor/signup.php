@@ -11,6 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $name = trim((string) ($_POST['name'] ?? ''));
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
     $password = (string) ($_POST['password'] ?? '');
+    $promo = (string) ($_POST['promo_code'] ?? '');
     $old = ['name' => $name, 'email' => $email];
     if ($name === '' || mb_strlen($name) > 120) {
         $error = 'اكتب اسمك.';
@@ -34,7 +35,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                ->execute([json_encode(['name' => $name], JSON_UNESCAPED_UNICODE), $now, $uid]);
             session_regenerate_id(true);
             $_SESSION['user_id'] = $uid;
-            d_redirect(d_url(), 'تم إنشاء حساب الطبيب. التجربة المجانية 7 أيام.');
+            $msg = 'تم إنشاء حساب الطبيب. التجربة المجانية 3 أيام.';
+            if ($promo !== '') {
+                $r = np_promo_redeem($db, $uid, 'doctor', $promo);
+                if ($r['ok']) {
+                    $msg .= ' الكود ' . $r['code'] . ' أضاف ' . $r['days'] . ' يوم، وفترتك لحد ' . substr((string) $r['grantedUntil'], 0, 10) . '.';
+                } else {
+                    $msg .= ' بس الكود مش مقبول: ' . $r['ar'];
+                }
+            }
+            d_redirect(d_url(), $msg);
         }
     }
 }
@@ -63,7 +73,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         <li>ملف طبي لكل مريض: تحاليل، قياسات، ملاحظات</li>
         <li>زيارات بمواعيد وأسباب وملاحظات</li>
         <li>مراجعة وتعديل وإعادة توليد الخطة</li>
-        <li>تجربة مجانية 7 أيام</li>
+        <li>تجربة مجانية 3 أيام</li>
       </ul>
       <a class="btn ghost" href="/nutriplan/doctor/contact.php" style="margin-top:14px;width:100%;justify-content:center">تواصل معنا لأسعار خاصة · Contact us for special pricing</a>
     </div>
@@ -72,6 +82,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
       <div class="field"><label for="name">الاسم</label><input id="name" name="name" required maxlength="120" value="<?= d_h($old['name']) ?>"></div>
       <div class="field"><label for="email">الإيميل</label><input id="email" name="email" type="email" required value="<?= d_h($old['email']) ?>"></div>
       <div class="field"><label for="password">الباسورد</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="field"><label for="promo_code">كود الدعوة (اختياري)</label><input id="promo_code" name="promo_code" maxlength="40" autocomplete="off" dir="ltr" placeholder="PROMO CODE"><div class="hint">لو معاك كود، فترتك التجريبية بتبقى بعدد أيام الكود بدل 3 أيام.</div></div>
       <button class="btn" type="submit" style="width:100%;justify-content:center">أنشئ حساب الطبيب</button>
     </form>
     <p class="small muted mt">عندك حساب؟ <a href="<?= d_h(d_url('login.php')) ?>">دخول الأطباء</a></p>
