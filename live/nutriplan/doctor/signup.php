@@ -38,8 +38,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
     }
 }
-$price = np_doctor_price();
-$per = np_doctor_patient_price();
 ?><!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -59,15 +57,15 @@ $per = np_doctor_patient_price();
     <div class="plan on" style="margin-bottom:18px">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">
         <h2 style="margin:0">خطة الطبيب</h2>
-        <div class="price"><?= d_h(number_format($price, 0)) ?> ج.م <span class="muted small">/ شهر</span></div>
+        <div class="price" style="font-size:16px;color:#0f766e">تواصل معنا لأسعار خاصة</div>
       </div>
       <ul>
-        <li><?= d_h(number_format($per, 0)) ?> ج.م لكل مريض في الشهر</li>
         <li>ملف طبي لكل مريض: تحاليل، قياسات، ملاحظات</li>
         <li>زيارات بمواعيد وأسباب وملاحظات</li>
         <li>مراجعة وتعديل وإعادة توليد الخطة</li>
         <li>تجربة مجانية 7 أيام</li>
       </ul>
+      <a class="btn ghost" href="/nutriplan/doctor/contact.php" style="margin-top:14px;width:100%;justify-content:center">تواصل معنا لأسعار خاصة · Contact us for special pricing</a>
     </div>
     <?php if ($error !== ''): ?><div class="flash" style="background:#fdeceb;border-color:#f6d5d1;color:#8d3226"><?= d_h($error) ?></div><?php endif; ?>
     <form method="post" class="stack">
