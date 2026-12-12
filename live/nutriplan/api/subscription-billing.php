@@ -9,7 +9,7 @@ function np_sub_state(array $user): array
     $id = (int) $user['id'];
     $type = (string) ($user['account_type'] ?? 'individual');
     $now = date('Y-m-d H:i:s');
-    $trialEnd = date('Y-m-d H:i:s', strtotime(($user['created_at'] ?: $now) . ' +7 days'));
+    $trialEnd = np_trial_end($user);
     $q = $db->prepare('SELECT paid_until FROM users WHERE id = ?');
     $q->execute([$id]);
     $paidUntil = $q->fetchColumn() ?: null;
