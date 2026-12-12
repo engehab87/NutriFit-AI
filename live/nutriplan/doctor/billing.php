@@ -8,6 +8,12 @@ $billing = np_doctor_billing($doctor);
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
+    if ($action === 'promo') {
+        $r = np_promo_redeem($db, $doctorId, 'doctor', (string) ($_POST['promo_code'] ?? ''));
+        d_redirect(d_url('billing.php'), $r['ok']
+            ? 'تم تفعيل الكود ' . $r['code'] . ': ضفنا ' . $r['days'] . ' يوم، وفترتك لحد ' . substr((string) $r['grantedUntil'], 0, 10) . '.'
+            : 'الكود مش مقبول: ' . $r['ar']);
+    }
     if ($action === 'submit') {
         if (!empty($billing['pendingInvoice'])) {
             d_redirect(d_url('billing.php'), 'عندك فاتورة مستنية المراجعة بالفعل.');
@@ -66,6 +72,19 @@ ob_start();
       <?php endif; ?>
     </div>
   </div>
+</div>
+
+<div class="card">
+  <h2>عندك كود دعوة؟</h2>
+  <p class="small muted">الكود بيحدد فترتك بعدد أيامه بدل 3 أيام، مرة واحدة لكل حساب. لو اشتراكك مدفوع، الأيام بتتضاف على الفترة المدفوعة.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="action" value="promo">
+    <div class="field">
+      <label for="promo_code">كود الدعوة</label>
+      <input id="promo_code" name="promo_code" maxlength="40" autocomplete="off" dir="ltr" placeholder="PROMO CODE" required>
+    </div>
+    <button class="btn ghost" type="submit">فعّل الكود</button>
+  </form>
 </div>
 
 <?php if (!empty($billing['pendingInvoice'])): $pi = $billing['pendingInvoice']; ?>
