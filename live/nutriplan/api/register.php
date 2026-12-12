@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/db.php';
+require __DIR__ . '/promo-lib.php';
 np_require_method('POST');
 
 $in = np_body();
@@ -29,23 +30,38 @@ if ($stmt->fetch()) {
 }
 
 $now = date('Y-m-d H:i:s');
-$stmt = $db->prepare('INSERT INTO users (email, password_hash, name, role, account_type, created_at) VALUES (?, ?, ?, ?, ?, ?)');
-$stmt->execute([$email, password_hash($password, PASSWORD_DEFAULT), $name, 'user', $accountType, $now]);
-$userId = (int) $db->lastInsertId();
+$promo = null;
+try {
+    $db->beginTransaction();
+    $stmt = $db->prepare('INSERT INTO users (email, password_hash, name, role, account_type, created_at) VALUES (?, ?, ?, ?, ?, ?)');
+    $stmt->execute([$email, password_hash($password, PASSWORD_DEFAULT), $name, 'user', $accountType, $now]);
+    $userId = (int) $db->lastInsertId();
 
-// The very first account on a fresh install becomes the admin.
-$count = (int) $db->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
-if ($count === 0 && (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn() === 1) {
-    $db->prepare("UPDATE users SET role = 'admin' WHERE id = ?")->execute([$userId]);
+    if (is_string($in['promoCode'] ?? null) && trim($in['promoCode']) !== '') {
+        $promo = np_promo_redeem($db, $userId, $accountType, $in['promoCode']);
+        if (!$promo['ok']) {
+            if ($db->inTransaction()) { $db->rollBack(); }
+            np_fail($promo['en'], 400, ['promoError' => ['code' => $promo['key'], 'en' => $promo['en'], 'ar' => $promo['ar']]]);
+        }
+    }
+
+    $role = 'user';
+    $count = (int) $db->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
+    if ($count === 0 && (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn() === 1) {
+        $db->prepare("UPDATE users SET role = 'admin' WHERE id = ?")->execute([$userId]);
+        $role = 'admin';
+    }
+
+    np_ensure_profile($userId);
+    $db->prepare('UPDATE profiles SET inputs_json = ?, updated_at = ? WHERE user_id = ?')
+       ->execute([json_encode(['name' => $name]), $now, $userId]);
+    $payload = np_profile_payload(np_ensure_profile($userId));
+    $payload['name'] = $name;
+    $db->commit();
+} catch (Throwable $err) {
+    if ($db->inTransaction()) { $db->rollBack(); }
+    np_fail('Could not create the account.', 500);
 }
-
-$profile = np_ensure_profile($userId);
-$db->prepare('UPDATE profiles SET inputs_json = ?, updated_at = ? WHERE user_id = ?')
-   ->execute([json_encode(['name' => $name]), $now, $userId]);
-$profile = np_ensure_profile($userId);
-$profile['inputs_json'] = json_encode(['name' => $name]);
-$payload = np_profile_payload($profile);
-$payload['name'] = $name;
 
 np_session_start();
 session_regenerate_id(true);
@@ -53,6 +69,7 @@ $_SESSION['user_id'] = $userId;
 
 np_json([
     'success' => true,
-    'user' => ['id' => $userId, 'email' => $email, 'name' => $name, 'role' => $count === 0 ? 'admin' : 'user', 'accountType' => $accountType],
+    'user' => ['id' => $userId, 'email' => $email, 'name' => $name, 'role' => $role, 'accountType' => $accountType],
     'profile' => $payload,
+    'promo' => $promo ? ['days' => $promo['days'], 'grantedUntil' => $promo['grantedUntil']] : null,
 ]);
