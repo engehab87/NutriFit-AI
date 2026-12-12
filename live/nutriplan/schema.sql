@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(120) NOT NULL DEFAULT '',
   role ENUM('user','admin') NOT NULL DEFAULT 'user',
   created_at DATETIME NOT NULL,
+  trial_ends_at DATETIME NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uniq_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -89,4 +90,37 @@ CREATE TABLE IF NOT EXISTS doctor_contact_requests (
   created_at DATETIME NOT NULL,
   PRIMARY KEY (id),
   KEY idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Promo / trial codes (added 12 December 2026)
+-- users.trial_ends_at holds the end of the free trial once a code extends it.
+
+CREATE TABLE IF NOT EXISTS promo_codes (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  code VARCHAR(40) NOT NULL,
+  account_type ENUM('any','individual','coach','doctor') NOT NULL DEFAULT 'any',
+  days INT UNSIGNED NOT NULL,
+  max_uses INT UNSIGNED NOT NULL DEFAULT 0,
+  expires_at DATE NULL,
+  disabled TINYINT(1) NOT NULL DEFAULT 0,
+  note VARCHAR(160) NULL,
+  created_at DATETIME NOT NULL,
+  created_by INT UNSIGNED NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uniq_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS promo_redemptions (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  code_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  code VARCHAR(40) NOT NULL,
+  days INT UNSIGNED NOT NULL,
+  kind ENUM('trial','paid') NOT NULL,
+  granted_until DATETIME NOT NULL,
+  created_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uniq_code_user (code_id, user_id),
+  KEY idx_user (user_id),
+  KEY idx_code (code_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
